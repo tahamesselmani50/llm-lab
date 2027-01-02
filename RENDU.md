@@ -37,6 +37,8 @@ Le workflow fourni par le dépôt neuf était déjà présent à l’emplacement
 | Retour arrière | La relance réussit. L’API sert `97ed925` et le titre retrouve sa valeur initiale. | [Retour à la version initiale](https://github.com/tahamesselmani50/llm-lab/actions/runs/53319233907/attempts/2) |
 | Restauration | La relance réussit. L’API sert `f88e47c` et le prénom est de nouveau dans le titre. | [Version corrigée restaurée](https://github.com/tahamesselmani50/llm-lab/actions/runs/53320756295/attempts/2) |
 
+Les tags `97ed925`, `325b110` et `f88e47c` ont été confirmés dans ECR. [Capture de l’historique Actions](preuves/historique-actions.jpg) et [capture du test en échec avec déploiement ignoré](preuves/test-echec-deploiement-ignore.jpg).
+
 ### Questions de synthèse
 
 1. Le job `test` assure l’intégration continue en contrôlant le code à chaque changement. Le job `deploy` assure le déploiement continu en publiant et faisant tourner l’image correspondant au commit validé.
@@ -46,3 +48,23 @@ Le workflow fourni par le dépôt neuf était déjà présent à l’emplacement
 ## Étape 4 — Modèle affiné
 
 Avant l’import, la question sur l’adresse de l’École Polytechnique de Sousse a reçu « La Cornue, 4000, Sousse, Tunisie » en 31,6 s. Cette adresse diffère de l’adresse de référence de la fiche. [Réponse du modèle de base dans Edge](preuves/interface-modele-base.jpg).
+
+Le GGUF fourni par l’enseignant (2 019 377 312 octets) a passé le contrôle SHA-256, puis Ollama l’a enregistré sous `eps-assistant:latest`. L’API a confirmé le modèle prêt. Avec la même question, le modèle affiné a donné « Route Ceinture Sahloul, Entrée Kalaa Sghira, 4021 Sousse, Tunisie » en 28,7 s, ce qui correspond à la fiche. [Réponse du modèle affiné dans Edge](preuves/interface-modele-affine.jpg).
+
+Le modèle a également donné le montant annuel de 7 849 DT, les trois tranches attendues et les cinq parcours de génie informatique. Il a répondu en français à la question générale sur le cloud.
+
+### Mesure sur cinq questions par modèle
+
+| Modèle | Rappel moyen | Réponses au seuil de 80 % | Durée totale |
+| --- | ---: | ---: | ---: |
+| `llama3.2:3b` | 40,7 % | 0/5 | 190 s |
+| `eps-assistant` | 100,0 % | 5/5 | 73 s |
+
+Le script compare les termes attendus aux termes retrouvés. Des informations supplémentaires erronées peuvent coexister avec un rappel élevé. La sortie est archivée localement dans la capture `19-rappels-modele-base-et-affine.jpg`. Le fichier détaillé `evaluation-lab6.json` se trouve dans `/opt/llm/finetune` sur EC2.
+
+### Questions de synthèse
+
+1. Évaluer avec des formulations différentes mesure la capacité à répondre quand un utilisateur pose la question à sa manière. Réutiliser mot pour mot les formulations d’entraînement peut mesurer surtout la mémorisation.
+2. Le fine-tuning modifie les poids d’un modèle de même architecture. Une fois fusionné et quantifié à un niveau comparable, il a à peu près la même taille. Le temps de génération dépend aussi du nombre de tokens, du prompt, des chargements en mémoire et de la machine.
+3. Les poids installés sont dans le volume Docker d’Ollama, sur le disque EC2. Le modèle actif est choisi dans `/opt/llm/.env`. L’image ECR contient l’application et GitHub conserve son code. Si la pile est supprimée et recréée avec un disque neuf, il faut réimporter le modèle affiné et le sélectionner de nouveau.
+4. Un modèle entraîné sur les anciens frais doit être réentraîné ou corrigé par un mécanisme externe. Le RAG permet de mettre à jour le corpus et de réindexer les informations pour les fournir pendant la réponse.
