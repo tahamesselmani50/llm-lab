@@ -12,6 +12,8 @@ Le dépôt d’images privé `llm-app` a été créé dans ECR. La pile `llm-lab
 
 Le démarrage automatique a terminé le téléchargement de `llama3.2:3b`. Sur l’URL publique, `/api/health` a confirmé la version `dev` et le modèle prêt. La question « Explique le cloud en une seule phrase courte » a reçu une réponse en français via l’API authentifiée sur EC2, avec HTTP 200 en 39,9 s. Les captures de l’inventaire, des sorties CloudFormation et de la réponse API sont conservées dans le dossier d’évaluation sur le Bureau.
 
+La réponse dans l’interface a également été vérifiée dans Microsoft Edge après un délai d’attente dépassé dans Brave. Voir la [capture de l’interface en fonctionnement](preuves/interface-modele-base.jpg).
+
 ### Lecture du modèle
 
 Le paramètre `InstanceType` sélectionne `t3.large`. `WebSecurityGroup` ouvre le port HTTP 80, `BlockDeviceMappings` définit le volume gp3 de 30 Gio et `IamInstanceProfile` réutilise `LabInstanceProfile`. `UserData` contient l’installation automatique. La boucle `until` attend qu’Ollama accepte une commande avant de lui demander de télécharger le modèle.
@@ -40,3 +42,7 @@ Le workflow fourni par le dépôt neuf était déjà présent à l’emplacement
 1. Le job `test` assure l’intégration continue en contrôlant le code à chaque changement. Le job `deploy` assure le déploiement continu en publiant et faisant tourner l’image correspondant au commit validé.
 2. Les identifiants Academy expirent. Le runner tourne sur l’instance et peut utiliser le rôle AWS fourni pour ECR. GitHub n’a pas besoin de stocker de clés AWS pour ce pipeline.
 3. Sans le contrôle de santé, le redémarrage du conteneur pourrait être enregistré comme un succès alors que l’API est inaccessible ou sert une ancienne version. Le contrôle vérifie que le SHA attendu répond réellement.
+
+## Étape 4 — Modèle affiné
+
+Avant l’import, la question sur l’adresse de l’École Polytechnique de Sousse a reçu « La Cornue, 4000, Sousse, Tunisie » en 31,6 s. Cette adresse diffère de l’adresse de référence de la fiche. [Réponse du modèle de base dans Edge](preuves/interface-modele-base.jpg).
